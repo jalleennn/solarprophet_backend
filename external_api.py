@@ -13,6 +13,26 @@ from exceptions import (
 RETRYABLE_STATUS_CODES = {500, 502, 503, 504}
 RETRYABLE_EXCEPTIONS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout, httpx.PoolTimeout)
 
+# Internal API path segments, kept as explicit named constants rather than
+# string-templated from a horizon variable: segment naming is inconsistent between
+# endpoint families on the live service. Both /v1/forecast and /v1/energy use the
+# hyphenated "day-ahead" segment (confirmed live - the original OpenAPI spec's claim
+# that forecast/dayahead has no hyphen is stale/wrong). /v1/predict/{horizon} is a
+# single shared path template and only accepts the literal "day-ahead" or "weekly"
+# (confirmed live: both "dayahead" and "monthly" 422 with {"code": "bad_horizon"}).
+HEALTH_PATH = "/v1/health"
+CITIES_PATH = "/v1/cities"
+MODULES_PATH = "/v1/modules"
+INVERTERS_PATH = "/v1/inverters"
+SYSTEMS_PATH = "/v1/systems"
+FORECAST_DAYAHEAD_PATH = "/v1/forecast/day-ahead"
+FORECAST_WEEKLY_PATH = "/v1/forecast/weekly"
+FORECAST_MONTHLY_PATH = "/v1/forecast/monthly"
+ENERGY_DAYAHEAD_PATH = "/v1/energy/day-ahead"
+ENERGY_WEEKLY_PATH = "/v1/energy/weekly"
+ENERGY_MONTHLY_PATH = "/v1/energy/monthly"
+PREDICT_HORIZONS = {"day-ahead", "weekly"}
+
 
 class InternalAPIClient:
     """Talks to the internal Ghana Solar Forecast Inference API, with timeouts and retry/backoff."""
@@ -73,41 +93,41 @@ class InternalAPIClient:
     # --- Catalog / lookups -------------------------------------------------
 
     async def health(self) -> dict:
-        return await self._request("GET", "/v1/health")
+        return await self._request("GET", HEALTH_PATH)
 
     async def list_cities(self) -> dict:
-        return await self._request("GET", "/v1/cities")
+        return await self._request("GET", CITIES_PATH)
 
     async def list_modules(self, q: str | None, limit: int, offset: int) -> dict:
-        return await self._request("GET", "/v1/modules", params={"q": q, "limit": limit, "offset": offset})
+        return await self._request("GET", MODULES_PATH, params={"q": q, "limit": limit, "offset": offset})
 
     async def list_inverters(self, q: str | None, limit: int, offset: int) -> dict:
-        return await self._request("GET", "/v1/inverters", params={"q": q, "limit": limit, "offset": offset})
+        return await self._request("GET", INVERTERS_PATH, params={"q": q, "limit": limit, "offset": offset})
 
     async def list_systems(self) -> dict:
-        return await self._request("GET", "/v1/systems")
+        return await self._request("GET", SYSTEMS_PATH)
 
     # --- Forecast ------------------------------------------------------------
 
     async def forecast_dayahead(self, city: str, date: str | None) -> dict:
-        return await self._request("GET", "/v1/forecast/day-ahead", params={"city": city, "date": date})
+        return await self._request("GET", FORECAST_DAYAHEAD_PATH, params={"city": city, "date": date})
 
     async def forecast_weekly(self, city: str) -> dict:
-        return await self._request("GET", "/v1/forecast/weekly", params={"city": city})
+        return await self._request("GET", FORECAST_WEEKLY_PATH, params={"city": city})
 
     async def forecast_monthly(self, city: str, month: int) -> dict:
-        return await self._request("GET", "/v1/forecast/monthly", params={"city": city, "month": month})
+        return await self._request("GET", FORECAST_MONTHLY_PATH, params={"city": city, "month": month})
 
     # --- Energy ---------------------------------------------------------------
 
     async def energy_dayahead(self, body: dict) -> dict:
-        return await self._request("POST", "/v1/energy/day-ahead", json=body)
+        return await self._request("POST", ENERGY_DAYAHEAD_PATH, json=body)
 
     async def energy_weekly(self, body: dict) -> dict:
-        return await self._request("POST", "/v1/energy/weekly", json=body)
+        return await self._request("POST", ENERGY_WEEKLY_PATH, json=body)
 
     async def energy_monthly(self, body: dict) -> dict:
-        return await self._request("POST", "/v1/energy/monthly", json=body)
+        return await self._request("POST", ENERGY_MONTHLY_PATH, json=body)
 
     # --- Predict --------------------------------------------------------------
 

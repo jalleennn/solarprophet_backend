@@ -28,9 +28,8 @@ backend-project/
 ├── cache.py               # TTLCache wrapper, cache-key builder, cached_call() helper
 ├── exceptions.py          # Typed exception hierarchy + JSONResponse handlers
 ├── routes.py               # Single APIRouter with all 11 proxy endpoints
-├── requirements.txt        # Runtime dependencies
-├── requirements-dev.txt    # + pytest, pytest-asyncio, respx (test-only)
-├── pytest.ini               # asyncio_mode = auto
+├── pyproject.toml          # Project metadata, dependencies, dev dependency group, pytest config
+├── uv.lock                  # Locked dependency versions (uv)
 ├── tests/
 │   ├── test_cache.py         # Cache hit/miss/TTL/key-generation logic
 │   └── test_external_api.py  # Retry/backoff/error-mapping behavior (respx-mocked)

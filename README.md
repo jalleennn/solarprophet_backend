@@ -6,10 +6,15 @@ transient upstream failures, and local request validation.
 
 ## Run
 
+Requires [uv](https://docs.astral.sh/uv/).
+
 ```
-venv\Scripts\python.exe -m pip install -r requirements.txt
-venv\Scripts\python.exe -m uvicorn main:app --reload --port 8080
+uv sync
+uv run uvicorn main:app --reload --port 8080
 ```
+
+`uv sync` creates `.venv` and installs both runtime and dev dependencies (from
+`pyproject.toml` / `uv.lock`) in one step — no separate dev-requirements install needed.
 
 The internal ML API is expected at `INTERNAL_API_BASE_URL` (default `http://127.0.0.1:8000`).
 
@@ -32,6 +37,5 @@ The internal ML API is expected at `INTERNAL_API_BASE_URL` (default `http://127.
 ## Tests
 
 ```
-venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-venv\Scripts\python.exe -m pytest tests -v
+uv run pytest tests -v
 ```

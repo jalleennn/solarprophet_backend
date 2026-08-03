@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from cache import cached_call, get_cache, make_cache_key
 from config import settings
-from external_api import internal_api_client
+from external_api import PREDICT_HORIZONS, internal_api_client
 from models import EnergyDayAheadRequest, EnergyMonthlyRequest, EnergyWeeklyRequest, PredictRequest
 
 router = APIRouter(prefix="/v1")
@@ -103,6 +103,11 @@ async def energy_monthly(body: EnergyMonthlyRequest):
 
 @router.post("/predict/{horizon}")
 async def predict(horizon: str, body: PredictRequest):
+    if horizon not in PREDICT_HORIZONS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"horizon must be one of {sorted(PREDICT_HORIZONS)} (got {horizon!r})",
+        )
     if horizon == "weekly" and body.lead is None:
         raise HTTPException(status_code=422, detail="lead is required (1-7) for the weekly horizon")
     return await internal_api_client.predict(horizon, body.model_dump(exclude_none=True))

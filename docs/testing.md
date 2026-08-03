@@ -3,11 +3,13 @@
 ## Running
 
 ```
-venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-venv\Scripts\python.exe -m pytest tests -v
+uv run pytest tests -v
 ```
 
-`pytest.ini` sets `asyncio_mode = auto` so async test functions don't need explicit
+`uv sync` (see the top-level [README.md](../README.md)) installs the `dev` dependency
+group — `pytest`, `pytest-asyncio`, `respx` — alongside runtime dependencies, so no
+separate install step is needed. `[tool.pytest.ini_options]` in `pyproject.toml` sets
+`asyncio_mode = "auto"` so async test functions don't need explicit
 `@pytest.mark.asyncio` markers (kept anyway in the test files for clarity).
 
 ## What's covered

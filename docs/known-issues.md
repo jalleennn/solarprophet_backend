@@ -16,6 +16,40 @@ internal API's spec is regenerated/updated in the future, re-check all paths (a 
 diff of `curl $INTERNAL_API_BASE_URL/openapi.json` against `docs/api-reference.md` is
 enough) rather than assuming this was the only drift.
 
+A separately-supplied "SolarProphet Backend System Plan" document repeats this same
+stale claim (that forecast's day-ahead segment has no hyphen) in its own endpoint
+reference table — it was written against the original spec, not the live service.
+See [solarprophet-alignment.md](solarprophet-alignment.md) for the full cross-check
+against that plan.
+
+Path segments are now also collected as named constants at the top of
+`external_api.py` (`FORECAST_DAYAHEAD_PATH`, `ENERGY_DAYAHEAD_PATH`, etc.) so this
+kind of per-family inconsistency is visible in one place rather than implicit across
+method bodies.
+
+## `/v1/predict/{horizon}` only accepts `day-ahead` / `weekly`, not `dayahead`
+
+Unlike `/v1/forecast` and `/v1/energy` (two separately-hardcoded paths per horizon),
+`/v1/predict/{horizon}` is a single shared path template — so a client passing the
+wrong literal doesn't hit a hardcoded bug, it silently sends whatever string it typed.
+Confirmed live: `dayahead` and `monthly` both 422 with `{"code": "bad_horizon",
+"message": "horizon must be day-ahead or weekly"}`; only the hyphenated `day-ahead`
+and `weekly` are accepted. `routes.py` now validates `horizon` against
+`external_api.PREDICT_HORIZONS` locally before any network call, so an invalid
+horizon gets a clear local 422 instead of a translated `502
+upstream_validation_error`.
+
+Note this doesn't extend to row-shape problems within a *valid* horizon: since
+`PredictRequest.rows` is deliberately untyped (see [api-reference.md](api-reference.md)),
+a request like `{"city":"accra","rows":[]}` to `/v1/predict/day-ahead` still reaches
+the internal API, which rejects it (`{"code":"missing_time",...}`) — and that still
+surfaces to the proxy's client as `502 upstream_validation_error` rather than `422`,
+per the existing exception design (see [resilience.md](resilience.md)), even though
+this particular case is arguably the client's own mistake rather than a proxy/model
+drift. Left as-is for this pass since changing that mapping wasn't part of the
+approved scope — worth revisiting if `/predict` row validation becomes a frequent
+pain point.
+
 ## Cache stampede on concurrent cold-cache requests
 
 `cached_call` in `cache.py` does a check-then-set with no lock, so two requests

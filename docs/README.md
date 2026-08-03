@@ -14,5 +14,6 @@ resilience, and local request validation on top.
 | [resilience.md](resilience.md) | Retry/backoff policy, error-to-status-code mapping |
 | [testing.md](testing.md) | Test suite, how to run it, what's covered vs. not |
 | [known-issues.md](known-issues.md) | Spec/reality drift found during verification, known limitations |
+| [solarprophet-alignment.md](solarprophet-alignment.md) | How this proxy lines up with the larger SolarProphet product plan; what's deferred and why |
 
 See the top-level [README.md](../README.md) for run instructions.
