@@ -4,6 +4,10 @@ Proxy/gateway in front of the internal Ghana Solar Forecast Inference API. Mirro
 `/v1/...` endpoint of the internal API, adding an in-memory TTL cache, retry/backoff on
 transient upstream failures, and local request validation.
 
+This is currently a **stateless proxy** — no database, no auth, no persistence. See
+[docs/solarprophet-alignment.md](docs/solarprophet-alignment.md) for what's deliberately
+deferred (saved locations, versioned configs, regional comparison, etc.) and why.
+
 ## Run
 
 Requires [uv](https://docs.astral.sh/uv/).
@@ -38,4 +42,26 @@ The internal ML API is expected at `INTERNAL_API_BASE_URL` (default `http://127.
 
 ```
 uv run pytest tests -v
+```
+
+## Documentation
+
+See [docs/](docs/README.md) for the full breakdown: architecture and request flow,
+the complete API reference (every endpoint, request models, captured sample
+responses), the caching and resilience/retry strategies, the test suite, and known
+issues/limitations.
+
+## Project layout
+
+```
+main.py            # FastAPI app: lifespan, CORS, router include, exception handlers
+config.py           # Settings — all tunables read from environment variables
+external_api.py     # InternalAPIClient — httpx wrapper with retry/backoff
+models.py             # Pydantic request models mirroring the internal API's schemas
+cache.py               # TTL cache wrapper + cached_call() helper
+exceptions.py          # Typed exception hierarchy + error handlers
+routes.py               # All /v1 proxy endpoints
+pyproject.toml           # Dependencies (uv) + pytest config
+tests/                     # Cache and retry/backoff unit tests
+docs/                       # Full documentation (see above)
 ```
